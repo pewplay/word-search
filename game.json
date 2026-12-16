@@ -1,9 +1,9 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Word Search",
-  "description": "Find the hidden words in themed letter grids by dragging across them, solo against the clock or racing a rival on the same grid. Free in your browser.",
-  "about": "Word Search is a relaxing puzzle where every grid hides a list of words on one theme, such as animals, space, food, music, weather or travel. Twelve themes and random placement mean that every puzzle is different. Find a word, drag across it from the first letter to the last, and it lights up in color and gets crossed off the list.\n\nThree difficulty levels change the challenge. Easy uses an 8×8 grid with words running across or down. Medium has a 10×10 grid and adds diagonals. Hard fills a 12×12 grid with more words that can run in all eight directions, including backwards. The timer tracks how fast you clear each grid, and your best time is saved for each difficulty. Stuck? A hint flashes a word's first letter and adds 15 seconds to your clock.\n\nYou can also race on the very same grid: against the computer, against a friend on the other half of the screen, or online with a room code. The first player to drag across a word claims it and it disappears for both, so whoever claims the most words when the grid is cleared wins.",
-  "howToPlay": "Look for the words in the list inside the letter grid. Press on the first letter of a word and drag to the last letter, then release. If the word is correct it stays highlighted and is crossed off. Find every word to finish the puzzle. In a race, both players search the same grid and the first to spot a word claims it: most words wins.",
+  "description": "Find the hidden words in themed graph-paper letter grids by dragging the highlighter across them, solo against the clock or racing a rival on the same grid. Free in your browser.",
+  "about": "Word Search is a relaxing puzzle where every grid hides a list of words on one theme, such as animals, space, food, music, weather or travel. Twelve themes and random placement mean that every puzzle is different. Find a word, drag across it from the first letter to the last, and it is swiped with a highlighter pen and crossed off the list.\n\nThree difficulty levels change the challenge. Easy uses an 8×8 grid with words running across or down. Medium has a 10×10 grid and adds diagonals. Hard fills a 12×12 grid with more words that can run in all eight directions, including backwards. The timer tracks how fast you clear each grid, and your best time is saved for each difficulty. Stuck? A hint flashes a word's first letter and adds 15 seconds to your clock.\n\nYou can also race on the very same grid: against the computer, against a friend on the other half of the screen, or online with a room code. The first player to drag across a word claims it and it disappears for both, so whoever claims the most words when the grid is cleared wins.\n\nThe grid is a puzzle-magazine page: graph paper, blue ink letters and a word list clipped beside it. Your mode and theme sit top-left, words found, words to find and the clock sit big at the top, and in a race the scoreboard shows both scores. The red button top-right switches to fullscreen, and online a small ping readout sits bottom-left.",
+  "howToPlay": "Look for the words in the list inside the letter grid. Press on the first letter of a word and drag to the last letter, then release. If the word is correct it stays highlighted like a highlighter swipe and is crossed off. Find every word to finish the puzzle. In a race, both players search the same grid and the first to spot a word claims it: most words wins.",
   "controls": [
     {
       "input": "Drag (mouse or touch)",
@@ -18,8 +18,12 @@
       "action": "Player 1 / Player 2 cursors in 2-player games"
     },
     {
-      "input": "Esc / P",
-      "action": "Pause"
+      "input": "Esc / P / Pause button",
+      "action": "Pause (in fullscreen, Esc first leaves fullscreen)"
+    },
+    {
+      "input": "Red button, top-right",
+      "action": "Enter or leave fullscreen"
     }
   ],
   "tips": [
@@ -45,6 +49,10 @@
     {
       "question": "How does the race work?",
       "answer": "Both players get exactly the same grid. The first to drag across a word claims it and it is crossed off for both. When every word is claimed, whoever has the most wins. You can race the computer, a friend on the same device, or someone online with a room code or quick match."
+    },
+    {
+      "question": "What do the numbers at the top mean?",
+      "answer": "Top-left shows the mode, theme and grid size. The big scoreboard in the middle shows words found, words still to find and the clock; in a race it shows both players' claimed-word scores instead. Online, a small ping readout sits bottom-left."
     }
   ],
   "category": "Word",

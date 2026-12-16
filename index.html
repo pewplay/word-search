@@ -3,25 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#fff3e2">
+  <meta name="theme-color" content="#1d4e89">
   <title>Word Search</title>
   <script src="ui/pewplay-theme.js"></script>
   <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="ui/pewplay-estetica.css">
 </head>
 <body>
-  <!-- Original PewPlay look: a warm paper letter grid, coral and teal
-       highlight capsules. Claimed words also carry a ● or ■ mark,
-       never colour alone. -->
+  <!-- Original PewPlay look: a puzzle-magazine page — graph paper,
+       blue ink letters, yellow highlighter swipes. Claimed words in a
+       race also carry a ● or ■ mark, never colour alone. -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <symbol id="i-word" viewBox="0 0 100 100">
-        <rect x="2" y="2" width="96" height="96" rx="16" fill="#fff8ef"/>
-        <rect x="10" y="10" width="80" height="80" rx="10" fill="#ffffff" stroke="#f0ddc4" stroke-width="2"/>
-        <path d="M24 30h52" stroke="#ff7a59" stroke-width="15" stroke-linecap="round" opacity=".55"/>
-        <path d="M30 82L66 46" stroke="#2ec4b6" stroke-width="15" stroke-linecap="round" opacity=".5"/>
-        <g font-family="system-ui,sans-serif" font-weight="900" font-size="16" fill="#2b2a33" text-anchor="middle">
+        <rect x="2" y="2" width="96" height="96" rx="12" fill="#eaf2fa"/>
+        <rect x="10" y="10" width="80" height="80" rx="6" fill="#ffffff" stroke="#1d4e89" stroke-width="2.5"/>
+        <path d="M24 30h52" stroke="#ffd93b" stroke-width="15" stroke-linecap="round" opacity=".75"/>
+        <path d="M30 82L66 46" stroke="#8ce8c3" stroke-width="15" stroke-linecap="round" opacity=".65"/>
+        <g font-family="system-ui,sans-serif" font-weight="900" font-size="16" fill="#173a63" text-anchor="middle">
           <text x="24" y="36">Q</text><text x="42" y="36">X</text><text x="60" y="36">J</text><text x="78" y="36">Z</text>
           <text x="24" y="54">K</text><text x="42" y="54">R</text><text x="60" y="54">V</text><text x="78" y="54">P</text>
           <text x="24" y="72">B</text><text x="42" y="72">G</text><text x="60" y="72">Y</text><text x="78" y="72">F</text>
@@ -29,27 +28,39 @@
         </g>
       </symbol>
       <symbol id="i-you" viewBox="0 0 100 100">
-        <circle cx="50" cy="50" r="34" fill="#ff7a59"/>
-        <circle cx="50" cy="50" r="34" fill="none" stroke="#ffc9b8" stroke-width="5" stroke-dasharray="8 10"/>
-        <circle cx="62" cy="42" r="5" fill="#2b2a33"/>
-        <path d="M36 62q14 10 28 0" fill="none" stroke="#2b2a33" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="50" cy="50" r="34" fill="#1d4e89"/>
+        <circle cx="50" cy="50" r="34" fill="none" stroke="#9fd8ff" stroke-width="5" stroke-dasharray="8 10"/>
+        <circle cx="62" cy="42" r="5" fill="#ffffff"/>
+        <path d="M36 62q14 10 28 0" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
       </symbol>
       <symbol id="i-rival" viewBox="0 0 100 100">
-        <rect x="18" y="18" width="64" height="64" rx="14" fill="#2ea8a0"/>
-        <rect x="18" y="18" width="64" height="64" rx="14" fill="none" stroke="#9fe3dc" stroke-width="5" stroke-dasharray="8 10"/>
-        <circle cx="62" cy="42" r="5" fill="#12262a"/>
-        <path d="M36 62q14 10 28 0" fill="none" stroke="#12262a" stroke-width="5" stroke-linecap="round"/>
+        <rect x="18" y="18" width="64" height="64" rx="12" fill="#d95d26"/>
+        <rect x="18" y="18" width="64" height="64" rx="14" fill="none" stroke="#ffc48f" stroke-width="5" stroke-dasharray="8 10"/>
+        <circle cx="62" cy="42" r="5" fill="#ffffff"/>
+        <path d="M36 62q14 10 28 0" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
       </symbol>
     </defs>
   </svg>
 
   <main id="app">
-    <div id="hud" class="hidden">
-      <span id="hud-mode" class="chip"></span>
-      <span id="hud-time" class="chip turn">0:00</span>
-      <span id="hud-score" class="chip"></span>
-      <span id="ping" class="chip hidden"></span>
+    <div id="hud-mode" class="hidden">
+      <div class="mode-name" id="hud-mode-name">On your own</div>
+      <div class="mode-turn" id="hud-sub"></div>
     </div>
+
+    <div id="scoreboard" class="hidden">
+      <div class="sb-side left" id="sb-side-l">
+        <div class="sb-name" id="sb-name-l">Found</div>
+        <div class="sb-score" id="sb-score-l">0</div>
+      </div>
+      <div class="sb-mid"><span id="hud-time">0:00</span><span id="hud-score" class="sr-only"></span></div>
+      <div class="sb-side right" id="sb-side-r">
+        <div class="sb-name" id="sb-name-r">To find</div>
+        <div class="sb-score" id="sb-score-r">7</div>
+      </div>
+    </div>
+
+    <div id="ping" class="hidden"><span class="dot">●</span> <span id="ping-ms">– ms</span></div>
 
     <section id="stage" class="hidden" aria-label="Word Search">
       <div id="track" class="hidden" aria-hidden="true">
@@ -90,6 +101,9 @@
     </section>
 
     <div class="topbar">
+      <button id="btn-fullscreen" class="pp-iconbtn" type="button" aria-label="Enter fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
       <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
       </button>
@@ -104,12 +118,12 @@
           <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-word"/></svg>
           <div>
             <h1 id="start-title" class="pp-start-title">Word Search</h1>
-            <p class="pp-start-lead">Twelve themes hide in the letter grid. Drag across a word to claim it — in a race, the first to spot it keeps it.</p>
+            <p class="pp-start-lead">Twelve themes hide in the graph-paper grid. Drag the highlighter across a word to claim it — found words and the clock sit big at the top, and the red button top-right is fullscreen.</p>
           </div>
         </header>
         <div class="pp-modes">
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#fff3e2"/><rect x="34" y="8" width="92" height="74" rx="8" fill="#fff" stroke="#f0ddc4" stroke-width="2"/><path d="M48 26h64" stroke="#ff7a59" stroke-width="13" stroke-linecap="round" opacity=".55"/><path d="M52 70L96 34" stroke="#2ec4b6" stroke-width="13" stroke-linecap="round" opacity=".5"/><g font-family="system-ui,sans-serif" font-weight="900" font-size="13" fill="#2b2a33" text-anchor="middle"><text x="48" y="31">Q</text><text x="70" y="31">X</text><text x="92" y="31">J</text><text x="114" y="31">Z</text><text x="48" y="50">K</text><text x="70" y="50">R</text><text x="92" y="50">V</text><text x="114" y="50">P</text><text x="48" y="69">B</text><text x="70" y="69">G</text><text x="92" y="69">Y</text><text x="114" y="69">F</text></g></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#eaf2fa"/><rect x="34" y="8" width="92" height="74" rx="8" fill="#fff" stroke="#b9d2ea" stroke-width="2"/><path d="M48 26h64" stroke="#ffd93b" stroke-width="13" stroke-linecap="round" opacity=".55"/><path d="M52 70L96 34" stroke="#8ce8c3" stroke-width="13" stroke-linecap="round" opacity=".5"/><g font-family="system-ui,sans-serif" font-weight="900" font-size="13" fill="#173a63" text-anchor="middle"><text x="48" y="31">Q</text><text x="70" y="31">X</text><text x="92" y="31">J</text><text x="114" y="31">Z</text><text x="48" y="50">K</text><text x="70" y="50">R</text><text x="92" y="50">V</text><text x="114" y="50">P</text><text x="48" y="69">B</text><text x="70" y="69">G</text><text x="92" y="69">Y</text><text x="114" y="69">F</text></g></svg>
             <h2 class="pp-mode-title">On your own</h2>
             <p class="pp-mode-text">Find every word against the clock. The grid size also applies to races.</p>
             <div class="pp-seg" role="group" aria-label="Grid size">
@@ -120,7 +134,7 @@
             <button id="btn-solo" class="pp-btn primary" type="button">Start searching</button>
           </article>
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#fff3e2"/><rect x="14" y="14" width="62" height="62" rx="8" fill="#fff" stroke="#f0ddc4" stroke-width="2"/><rect x="84" y="14" width="62" height="62" rx="8" fill="#fff" stroke="#f0ddc4" stroke-width="2"/><path d="M24 32h42" stroke="#ff7a59" stroke-width="11" stroke-linecap="round" opacity=".6"/><path d="M94 58h42" stroke="#2ea8a0" stroke-width="11" stroke-linecap="round" opacity=".6"/><g font-family="system-ui,sans-serif" font-weight="900" font-size="12" fill="#2b2a33" text-anchor="middle"><text x="28" y="37">Q</text><text x="45" y="37">X</text><text x="62" y="37">J</text><text x="28" y="63">K</text><text x="45" y="63">R</text><text x="62" y="63">V</text><text x="98" y="37">Q</text><text x="115" y="37">X</text><text x="132" y="37">J</text><text x="98" y="63">K</text><text x="115" y="63">R</text><text x="132" y="63">V</text></g><rect x="8" y="6" width="34" height="16" rx="8" fill="#161622"/><text x="25" y="17.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">CPU</text></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#eaf2fa"/><rect x="14" y="14" width="62" height="62" rx="8" fill="#fff" stroke="#b9d2ea" stroke-width="2"/><rect x="84" y="14" width="62" height="62" rx="8" fill="#fff" stroke="#b9d2ea" stroke-width="2"/><path d="M24 32h42" stroke="#ffd93b" stroke-width="11" stroke-linecap="round" opacity=".6"/><path d="M94 58h42" stroke="#ffc48f" stroke-width="11" stroke-linecap="round" opacity=".6"/><g font-family="system-ui,sans-serif" font-weight="900" font-size="12" fill="#173a63" text-anchor="middle"><text x="28" y="37">Q</text><text x="45" y="37">X</text><text x="62" y="37">J</text><text x="28" y="63">K</text><text x="45" y="63">R</text><text x="62" y="63">V</text><text x="98" y="37">Q</text><text x="115" y="37">X</text><text x="132" y="37">J</text><text x="98" y="63">K</text><text x="115" y="63">R</text><text x="132" y="63">V</text></g><rect x="8" y="6" width="34" height="16" rx="4" fill="#1d4e89"/><text x="25" y="17.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">CPU</text></svg>
             <h2 class="pp-mode-title">vs Computer</h2>
             <p class="pp-mode-text">Same grid as the bot. Every word you spot first is yours — most words wins.</p>
             <div class="pp-seg" role="group" aria-label="Computer level">
@@ -131,15 +145,15 @@
             <button id="btn-cpu" class="pp-btn primary" type="button">Race the bot</button>
           </article>
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#fff3e2"/><rect x="14" y="14" width="62" height="62" rx="8" fill="#fff" stroke="#f0ddc4" stroke-width="2"/><rect x="84" y="14" width="62" height="62" rx="8" fill="#fff" stroke="#f0ddc4" stroke-width="2"/><path d="M24 32h42" stroke="#ff7a59" stroke-width="11" stroke-linecap="round" opacity=".6"/><path d="M94 32h42" stroke="#2ea8a0" stroke-width="11" stroke-linecap="round" opacity=".6"/><circle cx="24" cy="80" r="8" fill="#ff7a59"/><text x="24" y="84" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">1</text><rect x="128" y="72" width="16" height="16" rx="4" fill="#2ea8a0"/><text x="136" y="84" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">2</text></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#eaf2fa"/><rect x="14" y="14" width="62" height="62" rx="8" fill="#fff" stroke="#b9d2ea" stroke-width="2"/><rect x="84" y="14" width="62" height="62" rx="8" fill="#fff" stroke="#b9d2ea" stroke-width="2"/><path d="M24 32h42" stroke="#ffd93b" stroke-width="11" stroke-linecap="round" opacity=".6"/><path d="M94 32h42" stroke="#ffc48f" stroke-width="11" stroke-linecap="round" opacity=".6"/><circle cx="24" cy="80" r="8" fill="#1d4e89"/><text x="24" y="84" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">1</text><rect x="128" y="72" width="16" height="16" rx="4" fill="#d95d26"/><text x="136" y="84" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">2</text></svg>
             <h2 class="pp-mode-title">2 players</h2>
             <p class="pp-mode-text">Same grid on both halves of the screen. Spot a word first to claim it.</p>
             <button id="btn-duo" class="pp-btn primary" type="button">Play together</button>
           </article>
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#fff3e2"/><rect x="44" y="20" width="72" height="58" rx="8" fill="#fff" stroke="#f0ddc4" stroke-width="2"/><path d="M56 38h48" stroke="#ff7a59" stroke-width="11" stroke-linecap="round" opacity=".55"/><g font-family="system-ui,sans-serif" font-weight="900" font-size="12" fill="#2b2a33" text-anchor="middle"><text x="58" y="43">Q</text><text x="80" y="43">X</text><text x="102" y="43">J</text><text x="58" y="66">K</text><text x="80" y="66">R</text><text x="102" y="66">V</text></g><path d="M62 10a26 26 0 0 1 36 0M70 17a15 15 0 0 1 20 0" fill="none" stroke="#2ea8a0" stroke-width="3.5" stroke-linecap="round"/></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#eaf2fa"/><rect x="44" y="20" width="72" height="58" rx="8" fill="#fff" stroke="#b9d2ea" stroke-width="2"/><path d="M56 38h48" stroke="#ffd93b" stroke-width="11" stroke-linecap="round" opacity=".55"/><g font-family="system-ui,sans-serif" font-weight="900" font-size="12" fill="#173a63" text-anchor="middle"><text x="58" y="43">Q</text><text x="80" y="43">X</text><text x="102" y="43">J</text><text x="58" y="66">K</text><text x="80" y="66">R</text><text x="102" y="66">V</text></g><path d="M62 10a26 26 0 0 1 36 0M70 17a15 15 0 0 1 20 0" fill="none" stroke="#ffc48f" stroke-width="3.5" stroke-linecap="round"/></svg>
             <h2 class="pp-mode-title">Online</h2>
-            <p class="pp-mode-text">Race a friend on the same grid with a room code, or a quick match.</p>
+            <p class="pp-mode-text">Race a friend on the same grid with a room code, or a quick match, with a mini ping bottom-left.</p>
             <button id="btn-online" class="pp-btn primary" type="button">Play online</button>
           </article>
         </div>
@@ -168,6 +182,5 @@
   <script src="multiplayer/pewplay-net.js"></script>
   <script src="multiplayer/pewplay-lobby.js"></script>
   <script src="game.js"></script>
-  <script src="ui/pewplay-estetica.js"></script>
 </body>
 </html>

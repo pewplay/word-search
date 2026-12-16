@@ -1,4 +1,7 @@
-/* Word Search by PewPlay — original code, art and sounds.
+/* Word Search by PewPlay — zero-bar puzzle-magazine HUD (mode top-left,
+   big found/clock scoreboard top-centre, red fullscreen top-right also
+   in the menu, mini ping bottom-left online only) over the original
+   code, art and sounds.
    On your own is the original game: twelve themes, Easy 8x8 (words
    across or down), Medium 10x10 (diagonals too), Hard 12x12 (all
    eight directions, backwards included), drag from first letter to
@@ -41,8 +44,9 @@
     [[1, 0], [0, 1], [1, 1], [1, -1]],
     [[1, 0], [0, 1], [1, 1], [1, -1], [-1, 0], [0, -1], [-1, -1], [-1, 1]]
   ];
-  var HUES = ['#ff7a59', '#4fb3ff', '#5ac46e', '#b57bef', '#f2b632', '#ff5d8f', '#2ec4b6', '#8d6bff', '#ff9f1c', '#3ddc97', '#e85d75', '#5c7cfa', '#fab005'];
-  var SEAT_COL = ['#ff7a59', '#2ea8a0'];
+  /* highlighter-pen palette for found words (no violet) */
+  var HUES = ['#ffd93b', '#8ce8c3', '#ffb3c7', '#9fd8ff', '#ffc48f', '#c3f584', '#7fe0d4', '#ffe08a', '#f9a8d4', '#a5d8ff', '#b2f2bb', '#ffd8a8', '#d0ebff'];
+  var SEAT_COL = ['#1d4e89', '#d95d26'];   /* blue ink vs orange pen */
   var SEAT_MARK = ['●', '■'];
   var LEVEL_NAMES = ['Easy', 'Normal', 'Hard'];
   /* CPU seconds per word before grid/word factors (calibrated in
@@ -68,8 +72,13 @@
 
   /* ---------- dom ---------- */
   function $(id) { return document.getElementById(id); }
-  var hud = $('hud'), stage = $('stage'), startScr = $('start'), overlay = $('overlay');
-  var hudMode = $('hud-mode'), hudTime = $('hud-time'), hudScore = $('hud-score'), pingEl = $('ping');
+  var hud = $('hud-mode'), stage = $('stage'), startScr = $('start'), overlay = $('overlay');
+  var hudMode = $('hud-mode-name'), hudSub = $('hud-sub');
+  var hudTime = $('hud-time'), hudScore = $('hud-score'), pingEl = $('ping'), pingMs = $('ping-ms');
+  var scoreboard = $('scoreboard');
+  var sbNameL = $('sb-name-l'), sbNameR = $('sb-name-r');
+  var sbScoreL = $('sb-score-l'), sbScoreR = $('sb-score-r');
+  var sbSideL = $('sb-side-l'), sbSideR = $('sb-side-r');
   var track = $('track'), resultEl = $('result'), hintEl = $('hint'), countdownEl = $('countdown');
   var runnerYou = $('runner-you'), runnerRival = $('runner-rival');
   var nameYou = $('name-you'), nameRival = $('name-rival');
@@ -267,11 +276,11 @@
           var c = cellEl(b2, xy[0], xy[1]);
           if (!c) continue;
           c.classList.add('found');
-          c.style.background = col + '66';
+          c.style.background = col + '8c';   /* highlighter swipe */
           if (R.mode !== 'solo' && !c.querySelector('.mark')) {
             var m = document.createElement('span');
             m.className = 'mark'; m.textContent = SEAT_MARK[cl.seat];
-            m.style.color = cl.seat ? '#14665e' : '#b23a17';
+            m.style.color = cl.seat ? '#b34718' : '#17406e';
             c.appendChild(m);
           }
         }
@@ -280,7 +289,7 @@
       if (li) {
         li.classList.add('done');
         li.querySelector('.who').textContent = R.mode === 'solo' ? '✓' : SEAT_MARK[cl.seat];
-        li.querySelector('.who').style.color = cl.seat ? '#1f7a72' : '#d94f26';
+        li.querySelector('.who').style.color = cl.seat ? '#d95d26' : '#1d4e89';
       }
     });
   }
@@ -446,14 +455,34 @@
   function updateHud() {
     if (!R) return;
     hudTime.textContent = fmt(R.elapsed);
+    var total = R.puzzle.words.length;
     if (R.mode === 'solo') {
-      hudScore.textContent = claimedCount() + '/' + R.puzzle.words.length + ' words';
-    } else if (R.mode === 'duo') {
-      hudScore.textContent = '● ' + R.scores[0] + ' · ■ ' + R.scores[1];
+      hudScore.textContent = claimedCount() + '/' + total + ' words';
+      sbNameL.textContent = 'Found'; sbScoreL.textContent = claimedCount();
+      sbNameR.textContent = 'To find'; sbScoreR.textContent = total - claimedCount();
+      sbSideL.classList.add('turn'); sbSideR.classList.remove('turn');
     } else {
-      hudScore.textContent = '● ' + R.scores[R.mySeat] + ' · ■ ' + R.scores[1 - R.mySeat];
+      var me = R.mode === 'duo' ? 0 : R.mySeat, rv = 1 - me;
+      hudScore.textContent = '● ' + R.scores[me] + ' · ■ ' + R.scores[rv];
+      sbNameL.textContent = R.mode === 'duo' ? '● Player 1' : '● You';
+      sbScoreL.textContent = R.scores[me];
+      sbNameR.textContent = R.mode === 'duo' ? '■ Player 2'
+        : R.mode === 'cpu' ? '■ Bot' : '■ Rival';
+      sbScoreR.textContent = R.scores[rv];
+      sbSideL.classList.toggle('turn', R.scores[me] >= R.scores[rv]);
+      sbSideR.classList.toggle('turn', R.scores[rv] > R.scores[me]);
     }
     drawLanes();
+  }
+  /* mini ping, bottom-left, online only: short, from the net stats */
+  function syncPing() {
+    var show = !!(R && R.mode === 'online' && net);
+    pingEl.classList.toggle('hidden', !show);
+    if (!show) return;
+    var rtt = net.stats ? net.stats().rtt : null;
+    var txt = rtt == null ? '– ms' : Math.round(rtt) + ' ms';
+    if (pingMs.textContent !== txt) pingMs.textContent = txt;
+    pingEl.className = rtt == null || rtt <= 150 ? '' : rtt <= 400 ? 'warn' : 'bad';
   }
   function bestText(level) {
     var b = sget('best-' + level, 0) | 0;
@@ -469,11 +498,13 @@
     overlay.classList.add('hidden');
     stage.classList.remove('hidden');
     hud.classList.remove('hidden');
+    scoreboard.classList.remove('hidden');
     hudMode.textContent = modeLabel;
+    hudSub.textContent = R ? R.puzzle.theme + ' · ' + SIZE[R.level] + '×' + SIZE[R.level] : '';
     stage.classList.toggle('race', !!race);
     track.classList.toggle('hidden', !race);
     if (race) { nameYou.textContent = youName; nameRival.textContent = rivalName; }
-    pingEl.classList.toggle('hidden', !(R && R.mode === 'online'));
+    syncPing();
     var duo = R && R.mode === 'duo';
     playwrap.classList.toggle('duo', !!duo);
     box2.classList.toggle('hidden', !duo);
@@ -489,6 +520,8 @@
     overlay.classList.add('hidden');
     stage.classList.add('hidden');
     hud.classList.add('hidden');
+    scoreboard.classList.add('hidden');
+    pingEl.classList.add('hidden');
     startScr.classList.remove('hidden');
     updateRecord();
   }
@@ -630,7 +663,9 @@
       submitSelection(seat, cells);
     }
   }
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
   document.addEventListener('keydown', function (e) {
+    if (e.code === 'Escape' && fsElement()) return;   // Esc leaves fullscreen, no pause
     if (e.code === 'Escape' || (e.code === 'KeyP' && R && R.mode !== 'duo')) {
       if (R && (R.phase === 'run' || paused)) { togglePause(); e.preventDefault(); }
       return;
@@ -776,6 +811,31 @@
     paintSelections();
   }
   $('btn-pause').addEventListener('click', togglePause);
+  /* fullscreen: red button inside the game, also in the menu.
+     Safari iPhone has no element fullscreen: button hidden.
+     If the request is refused (iframe without allowfullscreen) it hides. */
+  var btnFs = $('btn-fullscreen');
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  btnFs.addEventListener('click', function (e) {
+    e.currentTarget.blur(); sndClick();
+    try {
+      var pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(function () { btnFs.classList.add('hidden'); });
+    } catch (err) { btnFs.classList.add('hidden'); }
+  });
 
   /* ---------- online ---------- */
   function leaveOnline() {
@@ -798,7 +858,6 @@
     hintEl.textContent = 'Same grid as your rival: spot a word first to claim it. Most words wins!';
     net = window.PewPlayNet.create(room, {
       rate: 20, rateRelay: 10,
-      pingEl: pingEl,
       getState: function () {
         return R ? { s: R.scores[R.mySeat], v: Math.round(myVelocity() * 1000) / 1000 }
                  : { s: 0, v: 0 };
@@ -936,7 +995,7 @@
     requestAnimationFrame(frame);
     var dt = Math.min(0.1, (now - lastFrame) / 1000);
     lastFrame = now;
-    if (net && R && R.mode === 'online') net.frame(dt);
+    if (net && R && R.mode === 'online') { net.frame(dt); syncPing(); }
     if (!R) return;
     if (!paused && R.phase === 'run') {
       R.elapsed += dt;
